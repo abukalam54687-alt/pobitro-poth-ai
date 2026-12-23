@@ -1,6 +1,4 @@
 // Pobitro Poth - Gemini AI backend
-// Node.js 18+. Keep GEMINI_API_KEY private in Render Environment Variables.
-
 import express from "express";
 import cors from "cors";
 
@@ -10,11 +8,10 @@ app.use(cors());
 app.use(express.json({ limit: "32kb" }));
 
 const API_KEY = process.env.GEMINI_API_KEY;
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
-// Root route
 app.get("/", (_req, res) => {
-  res.status(200).json({
+  res.json({
     service: "Pobitro Poth Gemini Backend",
     status: "online",
     health: "/health",
@@ -22,16 +19,15 @@ app.get("/", (_req, res) => {
   });
 });
 
-// Health check
 app.get("/health", (_req, res) => {
-  res.status(200).json({
+  res.json({
     status: "ok",
     service: "pobitro-poth-ai",
-    gemini_api_key_configured: Boolean(API_KEY)
+    gemini_api_key_configured: Boolean(API_KEY),
+    model: MODEL
   });
 });
 
-// Islamic AI Assistance API
 app.post("/api/islamic-assistance", async (req, res) => {
   try {
     if (!API_KEY) {
@@ -41,7 +37,6 @@ app.post("/api/islamic-assistance", async (req, res) => {
     }
 
     const message = String(req.body?.message || "").trim();
-
     const history = Array.isArray(req.body?.history)
       ? req.body.history.slice(-12)
       : [];
@@ -102,9 +97,8 @@ app.post("/api/islamic-assistance", async (req, res) => {
 
     if (!response.ok) {
       console.error("Gemini API error:", data);
-
       return res.status(502).json({
-        error: "AI service request failed."
+        error: data?.error?.message || "AI service request failed."
       });
     }
 
@@ -122,8 +116,7 @@ app.post("/api/islamic-assistance", async (req, res) => {
     return res.json({ reply });
 
   } catch (error) {
-    console.error(error);
-
+    console.error("Server error:", error);
     return res.status(500).json({
       error: "Unexpected server error."
     });
@@ -133,7 +126,5 @@ app.post("/api/islamic-assistance", async (req, res) => {
 const port = Number(process.env.PORT || 3000);
 
 app.listen(port, () => {
-  console.log(
-    `Pobitro Poth Gemini backend listening on ${port}`
-  );
+  console.log(`Pobitro Poth Gemini backend listening on ${port}`);
 });
