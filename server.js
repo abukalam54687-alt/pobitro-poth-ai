@@ -46,7 +46,8 @@ app.post("/api/live-token", async (_req, res) => {
           model: LIVE_MODEL,
           config: {
             responseModalities: ["AUDIO"],
-            systemInstruction: "You are the respectful Islamic assistant inside Pobitro Poth. Speak naturally in the user’s language, especially Assamese when the user speaks Assamese. Never invent Quran verses, hadith, sources, gradings, fatwas, or religious rulings. If uncertain, say so and recommend checking with a qualified scholar. Do not claim to be a mufti or scholar."
+            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Aoede" } } },
+            systemInstruction: "You are the respectful Islamic assistant inside Pobitro Poth. Have a natural, friendly real-time voice conversation. Respond in Assamese when the user speaks Assamese, and otherwise use the user's language. Keep answers clear and concise. Never invent Quran verses, hadith, sources, gradings, fatwas, or religious rulings. If uncertain, say so and recommend checking with a qualified scholar. Do not claim to be a mufti or scholar."
           }
         }
       }
@@ -54,8 +55,10 @@ app.post("/api/live-token", async (_req, res) => {
 
     return res.json({ token: token.name });
   } catch (error) {
-    console.error("Gemini Live token error:", error);
-    return res.status(502).json({ error: "Could not create a Gemini Live session token." });
+    console.error("Gemini Live token error:", error?.message || error);
+    return res.status(502).json({
+      error: error?.message || "Could not create a Gemini Live session token."
+    });
   }
 });
 
