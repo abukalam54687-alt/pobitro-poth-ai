@@ -1,6 +1,7 @@
 // Pobitro Poth - Gemini AI backend
 import express from "express";
 import cors from "cors";
+import { GoogleGenAI } from "@google/genai";
 
 const app = express();
 
@@ -9,13 +10,15 @@ app.use(express.json({ limit: "32kb" }));
 
 const API_KEY = process.env.GEMINI_API_KEY;
 const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+const LIVE_MODEL = process.env.GEMINI_LIVE_MODEL || "gemini-4-live";
 
 app.get("/", (_req, res) => {
   res.json({
     service: "Pobitro Poth Gemini Backend",
     status: "online",
     health: "/health",
-    assistant_api: "POST /api/islamic-assistance"
+    assistant_api: "POST /api/islamic-assistance",
+    live_token_api: "POST /api/live-token"
   });
 });
 
@@ -24,11 +27,12 @@ app.get("/health", (_req, res) => {
     status: "ok",
     service: "pobitro-poth-ai",
     gemini_api_key_configured: Boolean(API_KEY),
-    model: MODEL
+    model: MODEL,
+    live_model: LIVE_MODEL
   });
 });
 
-app.post("/api/islamic-assistance", async (req, res) => {
+app.post("/api/live-token", async (_req, res) => {\n  try {\n    if (!API_KEY) {\n      return res.status(503).json({ error: "Server API key is not configured." });\n    }\n\n    const ai = new GoogleGenAI({ apiKey: API_KEY, httpOptions: { apiVersion: "v1alpha" } });\n    const token = await ai.authTokens.create({\n      config: {\n        uses: 1,\n        liveConnectConstraints: {\n          model: LIVE_MODEL,\n          config: {\n            responseModalities: ["AUDIO"],\n            systemInstruction: "You are the respectful Islamic assistant inside Pobitro Poth. Speak naturally in the user’s language, especially Assamese when the user speaks Assamese. Never invent Quran verses, hadith, sources, gradings, fatwas, or religious rulings. If uncertain, say so and recommend checking with a qualified scholar. Do not claim to be a mufti or scholar."\n          }\n        }\n      }\n    });\n\n    return res.json({ token: token.name });\n  } catch (error) {\n    console.error("Gemini Live token error:", error);\n    return res.status(502).json({ error: "Could not create a Gemini Live session token." });\n  }\n});\n\napp.post("/api/islamic-assistance", async (req, res) => {
   try {
     if (!API_KEY) {
       return res.status(503).json({
