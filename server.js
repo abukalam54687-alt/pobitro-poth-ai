@@ -39,11 +39,20 @@ app.post("/api/live-token", async (_req, res) => {
     }
 
     const ai = new GoogleGenAI({ apiKey: API_KEY, httpOptions: { apiVersion: "v1beta" } });
+    // The constrained Live token must use the full model resource name.
+    // Keep the token's permitted output configuration aligned with the browser setup.
+    const liveModelResource = LIVE_MODEL.startsWith("models/")
+      ? LIVE_MODEL
+      : `models/${LIVE_MODEL}`;
+
     const token = await ai.authTokens.create({
       config: {
         uses: 1,
         liveConnectConstraints: {
-          model: LIVE_MODEL
+          model: liveModelResource,
+          config: {
+            responseModalities: ["AUDIO"]
+          }
         }
       }
     });
