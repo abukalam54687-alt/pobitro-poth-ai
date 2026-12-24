@@ -38,7 +38,7 @@ app.post("/api/live-token", async (_req, res) => {
       return res.status(503).json({ error: "Server API key is not configured." });
     }
 
-    const ai = new GoogleGenAI({ apiKey: API_KEY, httpOptions: { apiVersion: "v1alpha" } });
+    const ai = new GoogleGenAI({ apiKey: API_KEY, httpOptions: { apiVersion: "v1beta" } });
     const token = await ai.authTokens.create({
       config: {
         uses: 1,
