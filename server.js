@@ -72,7 +72,7 @@ app.post("/api/islamic-assistance", async (req, res) => {
 
     const message = String(req.body?.message || "").trim();
     const history = Array.isArray(req.body?.history)
-      ? req.body.history.slice(-12)
+      ? req.body.history.slice(-6)
       : [];
 
     if (!message || message.length > 4000) {
@@ -115,13 +115,13 @@ app.post("/api/islamic-assistance", async (req, res) => {
         body: JSON.stringify({
           systemInstruction: {
             parts: [{
-              text: "You are AI Islamic Assistance inside the Pobitro Poth app. Reply in the same language as the user's question and support many languages. Be respectful and clear. Never invent Quran verses, hadith, sources, gradings, fatwas, or religious rulings. Give references only when confident they are accurate. If uncertain, say so and recommend checking with a qualified scholar. Do not claim to be a mufti or scholar."
+              text: "You are AI Islamic Assistance inside the Pobitro Poth app. Reply in the same language as the user's question and support many languages. Be respectful, clear, and answer directly in a concise way unless the user asks for detail. Never invent Quran verses, hadith, sources, gradings, fatwas, or religious rulings. Give references only when confident they are accurate. If uncertain, say so and recommend checking with a qualified scholar. Do not claim to be a mufti or scholar."
             }]
           },
           contents,
           generationConfig: {
             temperature: 0.35,
-            maxOutputTokens: 1200
+            maxOutputTokens: 650
           }
         })
       }
