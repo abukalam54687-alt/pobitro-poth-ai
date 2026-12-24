@@ -43,12 +43,7 @@ app.post("/api/live-token", async (_req, res) => {
       config: {
         uses: 1,
         liveConnectConstraints: {
-          model: LIVE_MODEL,
-          config: {
-            responseModalities: ["AUDIO"],
-            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Aoede" } } },
-            systemInstruction: "You are the respectful Islamic assistant inside Pobitro Poth. Have a natural, friendly real-time voice conversation. Respond in Assamese when the user speaks Assamese, and otherwise use the user's language. Keep answers clear and concise. Never invent Quran verses, hadith, sources, gradings, fatwas, or religious rulings. If uncertain, say so and recommend checking with a qualified scholar. Do not claim to be a mufti or scholar."
-          }
+          model: LIVE_MODEL
         }
       }
     });
