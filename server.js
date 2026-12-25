@@ -39,21 +39,12 @@ app.post("/api/live-token", async (_req, res) => {
     }
 
     const ai = new GoogleGenAI({ apiKey: API_KEY, httpOptions: { apiVersion: "v1beta" } });
-    // The constrained Live token must use the full model resource name.
-    // Keep the token's permitted output configuration aligned with the browser setup.
-    const liveModelResource = LIVE_MODEL.startsWith("models/")
-      ? LIVE_MODEL
-      : `models/${LIVE_MODEL}`;
-
+    // Mint a short-lived, single-use token without locking the session config.
+    // The browser sends the complete Live setup (model, voice and instructions)
+    // as the first WebSocket message, matching Google's vanilla WebSocket example.
     const token = await ai.authTokens.create({
       config: {
-        uses: 1,
-        liveConnectConstraints: {
-          model: liveModelResource,
-          config: {
-            responseModalities: ["AUDIO"]
-          }
-        }
+        uses: 1
       }
     });
 
